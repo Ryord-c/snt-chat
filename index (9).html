@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursos | Blackboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #262626;
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       MOBILE TOP BAR & DRAWER OVERLAY
+       ========================================= */
+    .mobile-topbar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background-color: #262626;
+      color: #ffffff;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 1000;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .mobile-icon-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .mobile-topbar-title {
+      font-size: 17px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1090;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    /* =========================================
+       DESKTOP SIDEBAR (EXACT TO ZOOM SCREENSHOT)
+       ========================================= */
+    .sidebar {
+      width: 236px;
+      min-width: 236px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background-color: #262626;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      z-index: 1100;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      padding: 22px 20px 18px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #3c3c3c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+    }
+
+    .close-drawer-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 12.5px 20px;
+      font-size: 14px;
+      color: #e5e5e5;
+      cursor: pointer;
+      transition: background-color 0.15s;
+      gap: 15px;
+    }
+
+    .nav-item:first-child {
+      padding-top: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+    }
+
+    .nav-item:hover {
+      background-color: #363636;
+    }
+
+    .nav-item.active {
+      background-color: #0044e3;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background-color: #ffffff;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid #555555;
+      background-color: #181a1c;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .user-profile-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .user-profile-name {
+      display: flex;
+      align-items: center;
+      line-height: 1.2;
+      font-size: 13.5px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-bottom {
+      padding-bottom: 14px;
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      font-size: 14px;
+      color: #e5e5e5;
+      cursor: pointer;
+      gap: 14px;
+    }
+
+    .logout-btn:hover {
+      background-color: #363636;
+    }
+
+    .footer-links {
+      padding: 8px 20px 0;
+      font-size: 11.5px;
+      color: #cccccc;
+      line-height: 2;
+    }
+
+    .footer-links a {
+      color: #cccccc;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================================
+       DESKTOP MAIN WORKSPACE
+       ========================================= */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      min-width: 0;
+    }
+
+    .top-header {
+      height: 76px;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 27px;
+      font-weight: 400;
+      color: #262626;
+    }
+
+    .catalog-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #262626;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .catalog-link:hover {
+      text-decoration: underline;
+    }
+
+    .content-wrapper {
+      flex: 1;
+      display: flex;
+    }
+
+    .courses-main {
+      flex: 1;
+      padding: 24px 32px 40px;
+      min-width: 0;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      overflow: hidden;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: #ffffff;
+      color: #262626;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view-btn.active {
+      background: #262626;
+      color: #ffffff;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1.6;
+      min-width: 210px;
+      height: 40px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      padding: 0 12px 0 38px;
+      font-size: 14px;
+      color: #262626;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: #0044e3;
+      box-shadow: 0 0 0 1px #0044e3;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: #4a4a4a;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .floating-select {
+      position: relative;
+      flex: 1;
+      min-width: 185px;
+      height: 40px;
+    }
+
+    .floating-select label {
+      position: absolute;
+      top: -7px;
+      left: 10px;
+      background: #ffffff;
+      padding: 0 4px;
+      font-size: 11px;
+      color: #4a4a4a;
+      z-index: 1;
+    }
+
+    .floating-select select {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      padding: 0 30px 0 12px;
+      font-size: 14px;
+      color: #262626;
+      background-color: #ffffff;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 10px;
+      color: #262626;
+    }
+
+    .per-page-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #262626;
+      flex-shrink: 0;
+    }
+
+    .per-page-select {
+      position: relative;
+      width: 72px;
+      height: 40px;
+    }
+
+    .per-page-select select {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      padding: 0 24px 0 12px;
+      font-size: 14px;
+      background: #ffffff;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .results-count {
+      font-size: 14px;
+      color: #262626;
+      margin-bottom: 18px;
+    }
+
+    .section-heading {
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 12px;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid #dcdcdc;
+      margin: 26px 0 22px;
+    }
+
+    /* Desktop Course Cards */
+    .course-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .course-container.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .course-card {
+      position: relative;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      padding: 15px 22px 15px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: box-shadow 0.15s;
+    }
+
+    .course-card:hover {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .course-stripe {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+    }
+
+    .stripe-purple { background-color: #a66bbe; }
+    .stripe-blue { background-color: #1a9bd7; }
+    .stripe-magenta { background-color: #d1389c; }
+    .stripe-orange { background-color: #ef6c00; }
+    .stripe-yellow { background-color: #f4d03f; }
+    .stripe-cyan { background-color: #4dd0e1; }
+    .stripe-grey { background-color: #b0b5b9; }
+    .stripe-crimson { background-color: #c2185b; }
+
+    .course-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 16px;
+    }
+
+    .course-code {
+      font-size: 12.5px;
+      color: #595959;
+      letter-spacing: 0.2px;
+    }
+
+    .course-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #262626;
+      cursor: pointer;
+    }
+
+    .course-title:hover {
+      text-decoration: underline;
+      color: #0044e3;
+    }
+
+    .course-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #262626;
+      margin-top: 2px;
+    }
+
+    .status-locked {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #4a4a4a;
+    }
+
+    .meta-sep {
+      color: #767676;
+    }
+
+    .more-info-btn {
+      background: none;
+      border: none;
+      font-size: 12.5px;
+      color: #262626;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+    }
+
+    .more-info-btn:hover {
+      text-decoration: underline;
+    }
+
+    .extra-details {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e0e0e0;
+      font-size: 12px;
+      color: #595959;
+    }
+
+    .extra-details.open {
+      display: block;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .star-icon {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Right Panel: Tareas pendientes */
+    .right-panel {
+      width: 315px;
+      min-width: 315px;
+      height: calc(100vh - 76px);
+      position: sticky;
+      top: 76px;
+      border-left: 1px solid #e0e0e0;
+      background-color: #fafafa;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tasks-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 18px;
+    }
+
+    .accordion-item {
+      margin-bottom: 16px;
+    }
+
+    .accordion-header {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 6px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: #262626;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .accordion-header:hover {
+      color: #0044e3;
+    }
+
+    .accordion-body {
+      display: none;
+      background-color: #ebebeb;
+      border-radius: 4px;
+      padding: 20px 14px;
+      font-size: 13px;
+      color: #595959;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .accordion-body.open {
+      display: block;
+    }
+
+    .chevron {
+      transition: transform 0.2s;
+    }
+
+    .accordion-header.active .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* =========================================
+       CAMOUFLAGED CHAT INSIDE "VENCE PRONTO"
+       ========================================= */
+    .vence-pronto-body.open {
+      display: flex;
+      flex-direction: column;
+      background-color: #fafafa;
+      padding: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #e6e6e6;
+      text-align: left;
+    }
+
+    .vp-chat-header {
+      background: #fafafa;
+      color: #666666;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #ececec;
+    }
+
+    .vp-chat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .vp-chat-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      color: #666666;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      border: 1px solid #e0e0e0;
+    }
+
+    .vp-chat-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4a4a4a;
+      line-height: 1.1;
+    }
+
+    .vp-chat-status {
+      font-size: 10.5px;
+      color: #888888;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vp-chat-banner {
+      display: none;
+      background: #f5f5f5;
+      color: #666666;
+      padding: 5px 8px;
+      font-size: 11px;
+      text-align: center;
+      border-bottom: 1px solid #ececec;
+    }
+
+    .vp-chat-messages {
+      height: 215px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background-color: #fafafa;
+    }
+
+    .vp-load-older {
+      align-self: center;
+      border: 1px solid #e2e2e2;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #666666;
+      padding: 3px 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .vp-empty {
+      align-self: center;
+      background: #f3f3f3;
+      border-radius: 4px;
+      padding: 12px;
+      text-align: center;
+      color: #777777;
+      font-size: 12px;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .vp-msg {
+      max-width: 88%;
+      padding: 5px 8px;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: 12.5px;
+      line-height: 1.32;
+      color: #333333;
+      border: 1px solid #ececec;
+    }
+
+    .vp-msg.other {
+      align-self: flex-start;
+      background: #ffffff;
+    }
+
+    .vp-msg.mine {
+      align-self: flex-end;
+      background: #f2f2f2;
+    }
+
+    .vp-msg .meta {
+      float: right;
+      margin: 4px 0 0 7px;
+      font-size: 10px;
+      color: #8c8c8c;
+      white-space: nowrap;
+    }
+
+    .vp-msg .seen {
+      clear: both;
+      text-align: right;
+      font-size: 10px;
+      color: #8c8c8c;
+      margin-top: 2px;
+    }
+
+    .vp-msg .seen .ticks {
+      color: #777777;
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+
+    .vp-composer {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+      padding: 6px 8px;
+      background: #fafafa;
+      border-top: 1px solid #ececec;
+    }
+
+    .vp-text {
+      flex: 1;
+      border: 1px solid #e2e2e2;
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      line-height: 1.3;
+      outline: none;
+      background: #ffffff;
+      color: #262626;
+      min-width: 0;
+      font-family: inherit;
+      resize: none;
+      max-height: 80px;
+    }
+
+    .vp-text:focus {
+      border-color: #cccccc;
+    }
+
+    .vp-send {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      border: 1px solid #dedede;
+      background: #ffffff;
+      color: #555555;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vp-send:hover {
+      background: #f0f0f0;
+      color: #262626;
+    }
+
+    .vp-send:disabled {
+      opacity: 0.55;
+    }
+
+    .right-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding-top: 20px;
+    }
+
+    .help-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #262626;
+      background: #ffffff;
+      color: #262626;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .help-btn:hover {
+      background: #eeeeee;
+    }
+
+    /* =========================================
+       MOBILE VIEW CONTAINER (EXACT TO MOBILE SCREENSHOT)
+       ========================================= */
+    .mobile-view {
+      display: none;
+      width: 100%;
+      padding-top: 54px;
+      background-color: #f4f4f4;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .mobile-recent-section {
+      background-color: #ffffff;
+      padding: 18px 16px 8px;
+      border-bottom: 1px solid #e2e2e2;
+    }
+
+    .mobile-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .mobile-section-header h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #262626;
+    }
+
+    .mobile-all-courses-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: #262626;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mobile-course-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid #e6e6e6;
+      cursor: pointer;
+    }
+
+    .mobile-course-item:first-of-type {
+      border-top: none;
+    }
+
+    .course-thumb {
+      width: 112px;
+      height: 76px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .thumb-lake {
+      background: linear-gradient(180deg, #b6c8d9 0%, #6d899e 42%, #243b35 45%, #1d352e 55%, #8bb4c9 56%, #bce0ee 100%);
+    }
+    .thumb-lake::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 38%;
+      height: 14px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1e362f 0px,
+        #1e362f 4px,
+        transparent 4px,
+        transparent 7px
+      );
+      opacity: 0.85;
+    }
+
+    .thumb-senati-tech {
+      background: linear-gradient(90deg, #0033cc 0%, #0055ff 62%, #d9e8f5 62%, #eef5fb 100%);
+    }
+    .thumb-senati-tech .chevrons {
+      position: absolute;
+      left: 26px;
+      display: flex;
+      gap: 3px;
+    }
+    .thumb-senati-tech .chevrons span {
+      width: 14px;
+      height: 36px;
+      border-top: 5px solid #1e78ff;
+      border-right: 5px solid #1e78ff;
+      transform: rotate(45deg);
+      display: block;
+    }
+    .thumb-senati-tech .tech-grid {
+      position: absolute;
+      right: 6px;
+      top: 10px;
+      bottom: 10px;
+      width: 34px;
+      border-left: 1px solid #7fa6c9;
+      background-image: radial-gradient(#3c78b5 1px, transparent 1px);
+      background-size: 6px 6px;
+      opacity: 0.7;
+    }
+
+    .thumb-safety {
+      background: linear-gradient(125deg, #1a1a1d 0%, #2b2629 35%, #d9a093 36%, #e7b5a8 62%, #7f8ce0 63%, #5865c4 100%);
+    }
+
+    .thumb-senati-motor {
+      background: linear-gradient(90deg, #0038d8 0%, #0052f5 62%, #3a3f45 62%, #1f2327 100%);
+    }
+    .thumb-senati-motor .thumb-label {
+      position: absolute;
+      left: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      z-index: 2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    .thumb-senati-motor .chevrons {
+      position: absolute;
+      left: 34px;
+      display: flex;
+      gap: 2px;
+    }
+    .thumb-senati-motor .chevrons span {
+      width: 14px;
+      height: 36px;
+      border-top: 5px solid #247bff;
+      border-right: 5px solid #247bff;
+      transform: rotate(45deg);
+      display: block;
+    }
+    .thumb-senati-motor .engine-detail {
+      position: absolute;
+      right: 4px;
+      width: 36px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #c8cfd6 20%, #6d747c 55%, #2b2f33 85%);
+      opacity: 0.9;
+    }
+
+    .mobile-course-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mobile-course-code {
+      font-size: 12px;
+      color: #595959;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-course-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .mobile-course-meta {
+      font-size: 12.5px;
+      color: #595959;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-tasks-section {
+      padding: 20px 16px 80px;
+      background-color: #f4f4f4;
+      flex: 1;
+      position: relative;
+    }
+
+    .mobile-tasks-heading {
+      font-size: 17px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 16px;
+    }
+
+    .mobile-task-sub {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 10px;
+    }
+
+    .mobile-task-card {
+      background-color: #ebebeb;
+      border-radius: 4px;
+      padding: 20px 16px;
+      font-size: 13.5px;
+      color: #595959;
+      text-align: center;
+    }
+
+    .mobile-help-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      border: 1.5px solid #262626;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: #262626;
+      cursor: pointer;
+      z-index: 900;
+    }
+
+    /* =========================================
+       MOBILE CAMOUFLAGED MENSAJES VIEW
+       ========================================= */
+    .mobile-messages-view {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-messages-view.active-mobile-msg {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100dvh;
+        padding-top: 54px;
+        background-color: #ffffff;
+      }
+
+      .mob-msg-header {
+        padding: 14px 16px 10px;
+        border-bottom: 1px solid #e6e6e6;
+        background-color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .mob-msg-header h2 {
+        font-size: 17px;
+        font-weight: 600;
+        color: #262626;
+      }
+
+      .mob-msg-sub {
+        font-size: 12px;
+        color: #767676;
+      }
+
+      .mob-msg-banner {
+        display: none;
+        background: #f5f5f5;
+        color: #595959;
+        padding: 7px 14px;
+        font-size: 12px;
+        text-align: center;
+        border-bottom: 1px solid #e6e6e6;
+      }
+
+      .mob-msg-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background-color: #fafafa;
+      }
+
+      .mob-load-older {
+        align-self: center;
+        border: 1px solid #dcdcdc;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #595959;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        display: none;
+      }
+
+      .mob-empty {
+        align-self: center;
+        background: #ebebeb;
+        border-radius: 4px;
+        padding: 18px 14px;
+        text-align: center;
+        color: #595959;
+        font-size: 13.5px;
+        line-height: 1.45;
+        width: 100%;
+        margin-top: 8px;
+      }
+
+      .mob-msg-item {
+        max-width: 85%;
+        padding: 8px 11px;
+        border-radius: 4px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        font-size: 14px;
+        line-height: 1.38;
+        color: #262626;
+        border: 1px solid #e6e6e6;
+      }
+
+      .mob-msg-item.other {
+        align-self: flex-start;
+        background: #ffffff;
+      }
+
+      .mob-msg-item.mine {
+        align-self: flex-end;
+        background: #f0f0f0;
+      }
+
+      .mob-msg-item .meta {
+        float: right;
+        margin: 6px 0 0 8px;
+        font-size: 11px;
+        color: #888888;
+        white-space: nowrap;
+      }
+
+      .mob-msg-item .seen {
+        clear: both;
+        text-align: right;
+        font-size: 11px;
+        color: #888888;
+        margin-top: 2px;
+      }
+
+      .mob-msg-item .seen .ticks {
+        color: #666666;
+        font-weight: 600;
+        letter-spacing: -1px;
+      }
+
+      .mob-msg-composer {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        background: #ffffff;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      .mob-msg-text {
+        flex: 1;
+        border: 1px solid #d4d4d4;
+        border-radius: 4px;
+        padding: 10px 12px;
+        font-size: 15px;
+        line-height: 1.35;
+        outline: none;
+        background: #ffffff;
+        color: #262626;
+        min-width: 0;
+        font-family: inherit;
+        resize: none;
+        max-height: 110px;
+      }
+
+      .mob-msg-text:focus {
+        border-color: #767676;
+      }
+
+      .mob-msg-send {
+        width: 40px;
+        height: 40px;
+        border-radius: 4px;
+        border: 1px solid #d4d4d4;
+        background: #fafafa;
+        color: #4a4a4a;
+        font-size: 16px;
+        cursor: pointer;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mob-msg-send:active {
+        background: #ebebeb;
+      }
+    }
+
+    /* =========================================
+       RESPONSIVE BREAKPOINTS
+       ========================================= */
+    @media (max-width: 1050px) and (min-width: 769px) {
+      .right-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .workspace {
+        display: none;
+      }
+
+      .workspace.show-all-mobile {
+        display: flex;
+        padding-top: 54px;
+      }
+
+      .workspace.show-all-mobile .top-header {
+        display: none;
+      }
+
+      .workspace.show-all-mobile .courses-main {
+        padding: 16px;
+      }
+
+      .workspace.show-all-mobile .right-panel {
+        display: none;
+      }
+
+      .mobile-view {
+        display: flex;
+      }
+
+      .mobile-view.hidden {
+        display: none;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -260px;
+        bottom: 0;
+        width: 250px;
+        transition: left 0.25s ease;
+      }
+
+      .sidebar.drawer-open {
+        left: 0;
+      }
+
+      .close-drawer-btn {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top App Bar -->
+  <header class="mobile-topbar">
+    <button class="mobile-icon-btn" id="openDrawerBtn" aria-label="Menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <span class="mobile-topbar-title" id="mobileTopbarTitle">Cursos</span>
+    <button class="mobile-icon-btn" id="mobileCatalogBtn" aria-label="Catálogo de cursos">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="4" width="4" height="16"/>
+        <rect x="9" y="4" width="4" height="16"/>
+        <rect x="15" y="4" width="5" height="16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <svg width="182" height="25" aria-label="Blackboard" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1117.31 150">
+  <defs>
+    <style>
+      .bb-cls-1 {
+        fill: url(#bb-grad);
+      }
+
+      .bb-cls-1, .bb-cls-2, .bb-cls-3 {
+        stroke-width: 0px;
+      }
+
+      .bb-cls-2 {
+        fill: url(#bb-grad-2);
+      }
+
+      .bb-cls-3 {
+        fill: #fff;
+      }
+    </style>
+    <linearGradient id="bb-grad" x1="1126.26" y1="98.1" x2="1024.18" y2="39.16" gradientUnits="userSpaceOnUse">
+      <stop offset=".6" stop-color="#0054bc"/>
+      <stop offset=".8" stop-color="#0e387c"/>
+    </linearGradient>
+    <linearGradient id="bb-grad-2" x1="997.4" y1="89.81" x2="1054.66" y2="-9.36" gradientUnits="userSpaceOnUse">
+      <stop offset=".55" stop-color="#0054bc"/>
+      <stop offset=".85" stop-color="#0dac14"/>
+      <stop offset=".99" stop-color="#caef01"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path class="bb-cls-3" d="M86.23,99.05c-3.76-4.82-8.69-8.07-14.7-9.67,5.24-1.83,9.55-4.84,12.82-8.97,3.59-4.53,5.41-10.28,5.41-17.1,0-9.24-3.38-16.67-10.05-22.07-6.64-5.38-15.94-8.1-27.64-8.1H.45c-.25,0-.45.2-.45.45v114.66c0,.25.2.45.45.45h53.41c12.03,0,21.55-2.87,28.3-8.52,6.77-5.67,10.21-13.45,10.21-23.13,0-6.71-2.07-12.77-6.14-18h0ZM56.92,76.6c-2.35,1.94-5.8,2.92-10.25,2.92h-17.84v-23.11h17.84c4.44,0,7.89,1.01,10.24,3,2.33,1.97,3.52,4.88,3.52,8.64s-1.18,6.64-3.51,8.55ZM28.83,100.84h19.8c4.55,0,8.16,1.12,10.73,3.32,2.55,2.19,3.84,5.26,3.84,9.13s-1.24,6.86-3.68,8.88c-2.47,2.05-6.02,3.08-10.57,3.08h-20.13v-24.42Z"/>
+    <rect class="bb-cls-3" x="104.68" y="26.93" width="28.83" height="121.76" rx=".45" ry=".45"/>
+    <path class="bb-cls-3" d="M242.48,56.66h-27.93c-.25,0-.45.2-.45.45v11.4c-2.59-3.72-6.12-6.8-10.53-9.18-4.89-2.64-10.65-3.97-17.12-3.97-7.56,0-14.51,1.95-20.65,5.79-6.14,3.84-11.06,9.4-14.62,16.51-3.55,7.11-5.36,15.47-5.36,24.86s1.8,17.79,5.35,24.94c3.56,7.18,8.48,12.79,14.62,16.68,6.14,3.89,13.04,5.87,20.49,5.87,6.47,0,12.23-1.34,17.12-3.97,4.42-2.38,8.01-5.48,10.69-9.22v11.44c0,.25.2.45.45.45h27.93c.25,0,.45-.2.45-.45V57.11c0-.25-.2-.45-.45-.45ZM214.1,102.67c0,6.82-1.91,12.26-5.67,16.19-3.76,3.92-8.4,5.9-13.8,5.9s-10.04-2.01-13.8-5.98c-3.77-3.98-5.68-9.45-5.68-16.27s1.91-12.23,5.67-16.1c3.76-3.87,8.4-5.83,13.81-5.83s10.04,1.99,13.8,5.9c3.76,3.93,5.67,9.37,5.67,16.19Z"/>
+    <path class="bb-cls-3" d="M300.71,80.09c7.04,0,11.65,3.32,14.11,10.15.06.18.23.3.42.3h29.73c.14,0,.27-.06.35-.17.09-.11.12-.25.09-.38-2.41-10.94-7.55-19.55-15.27-25.57-7.72-6.02-17.46-9.08-28.94-9.08-8.96,0-17.03,1.94-23.98,5.77-6.96,3.84-12.46,9.39-16.35,16.51-3.88,7.11-5.85,15.54-5.85,25.04s1.97,17.93,5.85,25.04c3.89,7.12,9.39,12.68,16.35,16.51,6.95,3.83,15.01,5.77,23.98,5.77,11.37,0,21.08-3.11,28.86-9.24,7.78-6.13,12.94-14.68,15.35-25.41.03-.13,0-.27-.09-.38-.09-.11-.21-.17-.35-.17h-29.73c-.19,0-.36.12-.42.3-2.46,6.83-7.07,10.16-14.11,10.16-4.95,0-8.95-1.95-11.89-5.79-2.97-3.87-4.48-9.52-4.48-16.79s1.51-12.92,4.48-16.79c2.94-3.84,6.95-5.79,11.89-5.79Z"/>
+    <path class="bb-cls-3" d="M411.62,102.84l37.65-45.44c.11-.13.14-.32.06-.48-.07-.16-.23-.26-.41-.26h-34.46c-.14,0-.28.07-.36.18l-26.79,35.99V27.38c0-.25-.2-.45-.45-.45h-27.93c-.25,0-.45.2-.45.45v120.86c0,.25.2.45.45.45h27.93c.25,0,.45-.2.45-.45v-36.83l26.95,37.1c.08.12.22.19.36.19h34.63c.17,0,.33-.1.41-.26s.05-.35-.06-.48l-37.98-45.12Z"/>
+    <path class="bb-cls-3" d="M537.36,61.13c-6.14-3.84-13.09-5.79-20.65-5.79-6.36,0-12.09,1.34-17.03,3.97h0c-4.45,2.37-8.01,5.46-10.61,9.18V27.38c0-.25-.2-.45-.45-.45h-27.93c-.25,0-.45.2-.45.45v120.86c0,.25.2.45.45.45h27.93c.25,0,.45-.2.45-.45v-11.28c2.68,3.74,6.24,6.81,10.61,9.14,4.84,2.58,10.57,3.89,17.03,3.89,7.56,0,14.51-1.97,20.66-5.87,6.14-3.89,11.06-9.5,14.62-16.68,3.55-7.16,5.36-15.56,5.36-24.94s-1.8-17.75-5.36-24.86c-3.56-7.12-8.48-12.67-14.62-16.51ZM528.02,102.51c0,6.82-1.94,12.29-5.75,16.27-3.81,3.97-8.48,5.99-13.88,5.99s-10.05-1.99-13.8-5.91c-3.76-3.92-5.67-9.37-5.67-16.18s1.91-12.26,5.67-16.19c3.76-3.92,8.4-5.9,13.8-5.9s10.21,1.96,13.97,5.83c3.76,3.87,5.67,9.29,5.67,16.1Z"/>
+    <path class="bb-cls-3" d="M638.87,61.12c-7.22-3.83-15.42-5.77-24.38-5.77s-17.16,1.94-24.38,5.77c-7.23,3.84-13,9.42-17.16,16.59-4.16,7.17-6.27,15.57-6.27,24.97s2.08,17.94,6.19,25.05c4.11,7.12,9.83,12.67,17,16.51,7.16,3.83,15.34,5.77,24.3,5.77s17.19-1.94,24.46-5.77c7.28-3.83,13.11-9.41,17.33-16.58,4.21-7.17,6.35-15.57,6.35-24.97s-2.11-17.8-6.27-24.97c-4.16-7.17-9.94-12.75-17.16-16.59ZM627.48,119.19c-3.65,3.81-8.13,5.74-13.31,5.74s-9.54-1.93-12.98-5.73c-3.45-3.82-5.19-9.37-5.19-16.52s1.77-12.84,5.27-16.6c3.49-3.75,7.94-5.66,13.23-5.66s9.6,1.93,13.14,5.74c3.55,3.82,5.35,9.37,5.35,16.52s-1.85,12.7-5.51,16.51Z"/>
+    <path class="bb-cls-3" d="M768.29,56.66h-27.93c-.25,0-.45.2-.45.45v11.4c-2.59-3.72-6.12-6.8-10.53-9.18-4.89-2.64-10.65-3.97-17.12-3.97-7.56,0-14.51,1.95-20.65,5.79-6.14,3.84-11.06,9.4-14.62,16.51-3.55,7.11-5.36,15.47-5.36,24.86s1.8,17.79,5.35,24.94c3.56,7.18,8.48,12.79,14.62,16.68,6.14,3.89,13.04,5.87,20.49,5.87,6.47,0,12.23-1.34,17.12-3.97,4.42-2.38,8.01-5.48,10.69-9.22v11.44c0,.25.2.45.45.45h27.93c.25,0,.45-.2.45-.45V57.11c0-.25-.2-.45-.45-.45ZM739.91,102.67c0,6.82-1.91,12.26-5.67,16.19-3.76,3.92-8.4,5.9-13.8,5.9s-10.04-2.01-13.8-5.98c-3.77-3.98-5.68-9.45-5.68-16.27s1.91-12.23,5.67-16.1c3.76-3.87,8.4-5.83,13.81-5.83s10.04,1.99,13.8,5.9c3.76,3.93,5.67,9.37,5.67,16.19Z"/>
+    <path class="bb-cls-3" d="M844.97,55.68c-6.04,0-11.61,1.48-16.56,4.39-4.53,2.67-8.42,6.29-11.57,10.76v-13.72c0-.25-.2-.45-.45-.45h-27.93c-.25,0-.45.2-.45.45v91.14c0,.25.2.45.45.45h27.93c.25,0,.45-.2.45-.45v-42.3c0-7.34,1.71-12.53,5.07-15.42,3.38-2.91,8.56-4.38,15.39-4.38h7.68c.25,0,.45-.2.45-.45v-29.56c0-.25-.2-.45-.45-.45Z"/>
+    <path class="bb-cls-3" d="M949.83,26.93h-27.93c-.25,0-.45.2-.45.45v40.88c-2.79-3.75-6.49-6.81-11.03-9.11-5-2.52-10.59-3.8-16.62-3.8-7.56,0-14.51,1.95-20.65,5.79-6.14,3.84-11.06,9.4-14.62,16.51-3.55,7.11-5.36,15.47-5.36,24.86s1.8,17.79,5.36,24.94c3.56,7.18,8.48,12.79,14.62,16.68,6.14,3.89,13.09,5.87,20.66,5.87,6.47,0,12.23-1.34,17.12-3.97,4.4-2.38,7.94-5.5,10.53-9.31v11.53c0,.25.2.45.45.45h27.93c.25,0,.45-.2.45-.45V27.38c0-.25-.2-.45-.45-.45ZM921.45,102.67c0,6.82-1.91,12.26-5.67,16.19-3.76,3.92-8.4,5.9-13.8,5.9s-10.04-2.01-13.8-5.98c-3.77-3.98-5.67-9.45-5.67-16.27s1.91-12.23,5.67-16.1c3.76-3.87,8.4-5.83,13.81-5.83s10.04,1.99,13.8,5.9c3.76,3.93,5.67,9.37,5.67,16.19Z"/>
+    <g>
+      <path class="bb-cls-3" d="M959.07,138.07c0-5.56,4.77-10.29,10.27-10.29,6.07,0,10.57,4.79,10.57,10.46,0,6.05-4.93,10.46-10.4,10.46-5.96,0-10.43-4.79-10.43-10.62ZM977.64,138.37c0-4.85-3.65-8.5-8.06-8.5s-8.25,3.54-8.25,8.36,3.73,8.36,8.17,8.36,8.14-3.78,8.14-8.22Z"/>
+      <path class="bb-cls-3" d="M973.62,141.39c-.07-1.88-.57-2.62-1.56-3.02,1.09-.49,1.71-1.34,1.71-2.55,0-1.9-1.56-2.97-3.81-2.97h-4.5v10.53h2.62v-4.06h1.11c1.19,0,1.73.54,1.83,1.68l.1,1.29c.05.52.15.91.22,1.09h2.55c-.17-.4-.25-1.06-.27-2ZM969.44,137.63h-1.36v-2.97h1.51c.99,0,1.56.45,1.56,1.36,0,1.16-.64,1.61-1.71,1.61Z"/>
+    </g>
+  </g>
+  <g>
+    <polygon class="bb-cls-1" points="1070.86 0 1117.31 80.46 1074.1 80.46 1049.25 37.42 1024.41 80.46 981.2 80.46 1027.65 0 1070.86 0"/>
+    <polygon class="bb-cls-2" points="1070.86 0 1024.41 80.46 981.2 80.46 1027.65 0 1070.86 0"/>
+  </g>
+</svg>
+        </div>
+        <button class="close-drawer-btn" id="closeDrawerBtn" aria-label="Cerrar menú">&times;</button>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item user-profile-item">
+          <div class="avatar"><img src="data:image/jpeg;base64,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" alt="ANDRES LOPEZ" /></div>
+          <span class="user-profile-name">ANDRES LOPEZ ...</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 3 3 8 21 8 12 3" fill="#e5e5e5"/>
+            <line x1="6" y1="11" x2="6" y2="17"/>
+            <line x1="10" y1="11" x2="10" y2="17"/>
+            <line x1="14" y1="11" x2="14" y2="17"/>
+            <line x1="18" y1="11" x2="18" y2="17"/>
+            <line x1="3" y1="20" x2="21" y2="20" stroke-width="2"/>
+          </svg>
+          <span>Página de la<br>institución</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8">
+            <circle cx="12" cy="12" r="8.5"/>
+            <ellipse cx="12" cy="12" rx="3.8" ry="8.5"/>
+            <line x1="3.8" y1="12" x2="20.2" y2="12"/>
+            <path d="M5.5 7.5c2 1 4.2 1.5 6.5 1.5s4.5-.5 6.5-1.5"/>
+            <path d="M5.5 16.5c2-1 4.2-1.5 6.5-1.5s4.5.5 6.5 1.5"/>
+          </svg>
+          <span>Actividad</span>
+        </li>
+        <li class="nav-item active" id="navCursos">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M5 3.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13H6.5A1.5 1.5 0 0 0 5 19.5v-16z" fill="#ffffff"/>
+            <path d="M5 17.5h14v3H6.5A1.5 1.5 0 0 1 5 19v-1.5z" stroke="#ffffff" stroke-width="1.6"/>
+            <rect x="8.5" y="7" width="7" height="2" rx="0.5" fill="#0044e3"/>
+          </svg>
+          <span>Cursos</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="8.5" cy="7.5" r="2.2"/>
+            <circle cx="15.5" cy="7.5" r="2.2"/>
+            <circle cx="12" cy="13.5" r="2.3"/>
+            <path d="M6.5 19c.5-2 2.5-3.2 5.5-3.2s5 1.2 5.5 3.2"/>
+            <path d="M5 12.5c1-1.5 2.5-2.2 4-2.2"/>
+            <path d="M19 12.5c-1-1.5-2.5-2.2-4-2.2"/>
+          </svg>
+          <span>Organizaciones</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="4" y="5" width="16" height="15" rx="1.5"/>
+            <line x1="4" y1="9.5" x2="20" y2="9.5"/>
+            <line x1="8" y1="3" x2="8" y2="6.5"/>
+            <line x1="16" y1="3" x2="16" y2="6.5"/>
+            <rect x="7.5" y="12.5" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="11" y="12.5" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="14.5" y="12.5" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="7.5" y="16" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="11" y="16" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+          </svg>
+          <span>Calendario</span>
+        </li>
+        <li class="nav-item" id="navMensajes">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/>
+            <polyline points="4 6.5 12 13 20 6.5"/>
+          </svg>
+          <span>Mensajes</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M6 3.5h8l4 4v13H6v-17z"/>
+            <path d="M11 15.5l4.5-4.5 2 2-4.5 4.5H11v-2z" fill="#e5e5e5"/>
+          </svg>
+          <span>Calificaciones</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V13"/>
+            <path d="M17.5 3.5a1.8 1.8 0 0 1 2.5 2.5L11.5 14.5 8 15.5l1-3.5 8.5-8.5z"/>
+          </svg>
+          <span>Herramientas</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="logout-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 6.5a7.5 7.5 0 1 0 0 11"/>
+          <line x1="10" y1="12" x2="20" y2="12"/>
+          <polyline points="17 9 20 12 17 15"/>
+        </svg>
+        <span>Cerrar sesión</span>
+      </div>
+      <div class="footer-links">
+        <div>
+          <a href="#">Privacidad</a> &bull; <a href="#">Condiciones</a> &bull;
+        </div>
+        <div>
+          <a href="#">Accesibilidad</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================
+       MOBILE VIEW
+       ========================================= -->
+  <div class="mobile-view" id="mobileView">
+    <section class="mobile-recent-section">
+      <div class="mobile-section-header">
+        <h2>Cursos recientes</h2>
+        <button class="mobile-all-courses-btn" id="viewAllCoursesBtn">
+          <span>Ver todos los cursos</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-lake"></div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">ENCUESTA-202620-A-24</div>
+          <div class="mobile-course-title">@Encuesta: Conociendo tu experiencia y preferencias...</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-senati-tech">
+          <div class="chevrons"><span></span><span></span></div>
+          <div class="tech-grid"></div>
+        </div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">202620-SPSU-878-TEC-NRC_19003</div>
+          <div class="mobile-course-title">TÉCNICAS DE COMUNICACIÓN</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-safety"></div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">PREVENCION-202620-41</div>
+          <div class="mobile-course-title">CURSO OBLIGATORIO: Inducción en Seguridad,...</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-senati-motor">
+          <span class="thumb-label">ásico</span>
+          <div class="chevrons"><span></span><span></span></div>
+          <div class="engine-detail"></div>
+        </div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">202620-AMOD-209-TEC-NRC_19000</div>
+          <div class="mobile-course-title">MANTENIMIENTO BÁSICO DEL MOTOR</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobile-tasks-section">
+      <h2 class="mobile-tasks-heading">Tareas pendientes</h2>
+      <div class="mobile-task-sub">Vencida</div>
+      <div class="mobile-task-card">No hay elementos vencidos en los últimos 7 días</div>
+    </section>
+
+    <button class="mobile-help-fab" title="Ayuda">?</button>
+  </div>
+
+
+  <!-- =========================================
+       MOBILE CAMOUFLAGED MENSAJES VIEW
+       ========================================= -->
+  <div class="mobile-messages-view" id="mobileMessagesView">
+    <div class="mob-msg-header">
+      <h2>Mensajes del curso</h2>
+      <span class="mob-msg-sub" id="mobStatus">202620 - Formación Profesional</span>
+    </div>
+    <div class="mob-msg-banner" id="mobBanner"></div>
+    <div class="mob-msg-list" id="mobMessages" aria-live="polite">
+      <button class="mob-load-older" id="mobLoadOlder" type="button">Ver mensajes anteriores</button>
+      <div class="mob-empty" id="mobEmpty">No hay mensajes recientes en tus cursos.</div>
+    </div>
+    <form class="mob-msg-composer" id="mobComposer">
+      <textarea class="mob-msg-text" id="mobText" maxlength="5000" rows="1" autocomplete="off" placeholder="Escribe un mensaje..."></textarea>
+      <button class="mob-msg-send" id="mobSend" type="submit" aria-label="Enviar">➤</button>
+    </form>
+  </div>
+
+  <!-- =========================================
+       DESKTOP VIEW
+       ========================================= -->
+  <div class="workspace" id="desktopWorkspace">
+    <header class="top-header">
+      <h1 class="page-title">Cursos</h1>
+      <a href="#" class="catalog-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="3" y="4" width="4" height="16"/><rect x="9" y="4" width="4" height="16"/><path d="M15 5l4 15 3-1-4-15-3 1z"/>
+        </svg>
+        <span>Catálogo de cursos</span>
+      </a>
+    </header>
+
+    <div class="content-wrapper">
+      <main class="courses-main">
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="view-toggle">
+            <button class="view-btn active" id="listViewBtn" title="Vista de lista">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+            </button>
+            <button class="view-btn" id="gridViewBtn" title="Vista de cuadrícula">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Busque sus cursos" />
+          </div>
+
+          <div class="floating-select">
+            <label for="periodSelect">Períodos</label>
+            <select id="periodSelect">
+              <option value="all">Todos los períodos</option>
+              <option value="202620">202620 - Formación Profesional</option>
+            </select>
+            <span class="select-arrow">&#9662;</span>
+          </div>
+
+          <div class="floating-select">
+            <label for="filterSelect">Filtros</label>
+            <select id="filterSelect">
+              <option value="all">Todos los cursos</option>
+              <option value="open">Cursos abiertos</option>
+              <option value="favorites">Favoritos</option>
+            </select>
+            <span class="select-arrow">&#9662;</span>
+          </div>
+
+          <div class="per-page-group">
+            <div class="per-page-select">
+              <select id="perPageSelect">
+                <option value="50" selected>50</option>
+                <option value="25">25</option>
+                <option value="100">100</option>
+              </select>
+              <span class="select-arrow">&#9662;</span>
+            </div>
+            <span>elementos por página</span>
+          </div>
+        </div>
+
+        <div class="results-count" id="resultsCount">21 resultados</div>
+
+        <!-- Favoritos -->
+        <h2 class="section-heading">Favoritos</h2>
+        <div class="course-container" id="favoritesList">
+
+          <div class="course-card" data-search="202620-amod-209-tec-nrc_19000 mantenimiento basico del motor maycol joel quispe cumpa">
+            <div class="course-stripe stripe-purple"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-209-TEC-NRC_19000</div>
+              <div class="course-title">MANTENIMIENTO BÁSICO DEL MOTOR</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 19000 &bull; <strong>Modalidad:</strong> Tecnología (TEC) &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Quitar de favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="#b859c9" stroke="#b859c9" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-amod-209-tal-nrc_19001 mantenimiento basico del motor maycol joel quispe cumpa">
+            <div class="course-stripe stripe-blue"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-209-TAL-NRC_19001</div>
+              <div class="course-title">MANTENIMIENTO BÁSICO DEL MOTOR</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 19001 &bull; <strong>Modalidad:</strong> Taller (TAL) &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Quitar de favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="#b859c9" stroke="#b859c9" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-spsu-878-tec-nrc_19003 tecnicas de comunicacion kelly ashlly saldivar tarco">
+            <div class="course-stripe stripe-magenta"></div>
+            <div class="course-info">
+              <div class="course-code">202620-SPSU-878-TEC-NRC_19003</div>
+              <div class="course-title">TÉCNICAS DE COMUNICACIÓN</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>KELLY ASHLLY SALDIVAR TARCO</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 19003 &bull; <strong>Modalidad:</strong> Estudios Generales &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Quitar de favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="#b859c9" stroke="#b859c9" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- 202620 - Formación Profesional -->
+        <h2 class="section-heading">202620 - Formación Profesional</h2>
+        <div class="course-container" id="periodList">
+
+          <div class="course-card" data-search="encuesta-202620-a-24 encuesta conociendo tu experiencia y preferencias como estudiante senati">
+            <div class="course-stripe stripe-orange"></div>
+            <div class="course-info">
+              <div class="course-code">ENCUESTA-202620-A-24</div>
+              <div class="course-title">@Encuesta: Conociendo tu experiencia y preferencias como estudiante SENATI</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>Código:</strong> ENCUESTA-202620-A-24 &bull; <strong>Período:</strong> 202620 - Formación Profesional
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="prevencion-202620-41 curso obligatorio induccion en seguridad salud y bienestar del estudiante">
+            <div class="course-stripe stripe-yellow"></div>
+            <div class="course-info">
+              <div class="course-code">PREVENCION-202620-41</div>
+              <div class="course-title">CURSO OBLIGATORIO: Inducción en Seguridad, Salud y Bienestar del Estudiante</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>Código:</strong> PREVENCION-202620-41 &bull; <strong>Período:</strong> 202620 - Formación Profesional
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-amod-207-tec-nrc_18996 electricidad y electronica automotriz basica maycol joel quispe cumpa">
+            <div class="course-stripe stripe-cyan"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-207-TEC-NRC_18996</div>
+              <div class="course-title">ELECTRICIDAD Y ELECTRÓNICA AUTOMOTRIZ BÁSICA</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 18996 &bull; <strong>Modalidad:</strong> Tecnología (TEC) &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-amod-207-tal-nrc_18997 electricidad y electronica automotriz basica maycol joel quispe cumpa finalizado">
+            <div class="course-stripe stripe-grey"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-207-TAL-NRC_18997</div>
+              <div class="course-title">ELECTRICIDAD Y ELECTRÓNICA AUTOMOTRIZ BÁSICA</div>
+              <div class="course-meta">
+                <span class="status-locked">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                  </svg>
+                  Finalizado
+                </span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 18997 &bull; <strong>Modalidad:</strong> Taller (TAL) &bull; <strong>Estado:</strong> Finalizado
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="ind_alumnos-202620-41 induccion para estudiantes">
+            <div class="course-stripe stripe-crimson"></div>
+            <div class="course-info">
+              <div class="course-code">IND_ALUMNOS-202620-41</div>
+              <div class="course-title">Inducción para estudiantes</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>Código:</strong> IND_ALUMNOS-202620-41 &bull; <strong>Período:</strong> 202620 - Formación Profesional
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Tareas pendientes -->
+      <aside class="right-panel">
+        <div>
+          <h2 class="tasks-title">Tareas pendientes</h2>
+
+          <div class="accordion-item">
+            <button class="accordion-header active" onclick="toggleAccordion(this)">
+              <span>Vencida</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="accordion-body open">No hay elementos vencidos en los últimos 7 días</div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header active" onclick="toggleAccordion(this)">
+              <span>Vence hoy</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="accordion-body open">No hay elementos pendientes para hoy</div>
+          </div>
+
+          <!-- Vence pronto con la flechita abre el chat en tiempo real -->
+          <div class="accordion-item">
+            <button class="accordion-header active" id="venceProntoBtn" onclick="toggleVencePronto(this)">
+              <span>Vence pronto</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="accordion-body vence-pronto-body open" id="venceProntoChatBox">
+              <div class="vp-chat-header">
+                <div class="vp-chat-title-wrap">
+                  <div class="vp-chat-avatar">💬</div>
+                  <div>
+                    <div class="vp-chat-name">SNT</div>
+                    <div class="vp-chat-status" id="vpStatus">Chat libre, sin nombres</div>
+                  </div>
+                </div>
+              </div>
+              <div class="vp-chat-banner" id="vpBanner"></div>
+              <div class="vp-chat-messages" id="vpMessages" aria-live="polite">
+                <button class="vp-load-older" id="vpLoadOlder" type="button">Ver mensajes anteriores</button>
+                <div class="vp-empty" id="vpEmpty">Todavía no hay mensajes.<br>Escribe el primero abajo.</div>
+              </div>
+              <form class="vp-composer" id="vpComposer">
+                <textarea class="vp-text" id="vpText" maxlength="5000" rows="1" autocomplete="off" placeholder="Escribe un mensaje"></textarea>
+                <button class="vp-send" id="vpSend" type="submit" aria-label="Enviar">➤</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-footer">
+          <button class="help-btn" title="Ayuda">?</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Mobile Drawer Logic
+    const sidebar = document.getElementById('sidebar');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+    function openDrawer() {
+      sidebar.classList.add('drawer-open');
+      drawerBackdrop.classList.add('open');
+    }
+
+    function closeDrawer() {
+      sidebar.classList.remove('drawer-open');
+      drawerBackdrop.classList.remove('open');
+    }
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    // Mobile "Ver todos los cursos" toggle
+    const mobileView = document.getElementById('mobileView');
+    const desktopWorkspace = document.getElementById('desktopWorkspace');
+    const viewAllCoursesBtn = document.getElementById('viewAllCoursesBtn');
+    const navCursos = document.getElementById('navCursos');
+
+    viewAllCoursesBtn.addEventListener('click', () => {
+      mobileView.classList.add('hidden');
+      desktopWorkspace.classList.add('show-all-mobile');
+    });
+
+    const navMensajes = document.getElementById('navMensajes');
+    const mobileMessagesView = document.getElementById('mobileMessagesView');
+    const mobileTopbarTitle = document.getElementById('mobileTopbarTitle');
+
+    navCursos.addEventListener('click', () => {
+      closeDrawer();
+      if (window.innerWidth <= 768) {
+        navCursos.classList.add('active');
+        navMensajes.classList.remove('active');
+        mobileTopbarTitle.textContent = 'Cursos';
+        mobileMessagesView.classList.remove('active-mobile-msg');
+        mobileView.classList.remove('hidden');
+        desktopWorkspace.classList.remove('show-all-mobile');
+      }
+    });
+
+    navMensajes.addEventListener('click', () => {
+      closeDrawer();
+      if (window.innerWidth <= 768) {
+        navMensajes.classList.add('active');
+        navCursos.classList.remove('active');
+        mobileTopbarTitle.textContent = 'Mensajes';
+        mobileView.classList.add('hidden');
+        desktopWorkspace.classList.remove('show-all-mobile');
+        mobileMessagesView.classList.add('active-mobile-msg');
+        vpPoll();
+        mobScrollBottom();
+      }
+    });
+
+    // Desktop View toggle (List vs Grid)
+    const listViewBtn = document.getElementById('listViewBtn');
+    const gridViewBtn = document.getElementById('gridViewBtn');
+    const containers = document.querySelectorAll('.course-container');
+
+    listViewBtn.addEventListener('click', () => {
+      listViewBtn.classList.add('active');
+      gridViewBtn.classList.remove('active');
+      containers.forEach(c => c.classList.remove('grid-view'));
+    });
+
+    gridViewBtn.addEventListener('click', () => {
+      gridViewBtn.classList.add('active');
+      listViewBtn.classList.remove('active');
+      containers.forEach(c => c.classList.add('grid-view'));
+    });
+
+    // Search filter
+    const searchInput = document.getElementById('searchInput');
+    const cards = document.querySelectorAll('.course-card');
+    const resultsCount = document.getElementById('resultsCount');
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      let visible = 0;
+      cards.forEach(card => {
+        const text = card.getAttribute('data-search');
+        if (text.includes(q)) {
+          card.style.display = 'flex';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      resultsCount.textContent = q === '' ? '21 resultados' : `${visible} resultados`;
+    });
+
+    // Toggle "Más información"
+    function toggleDetails(btn) {
+      const details = btn.closest('.course-info').querySelector('.extra-details');
+      details.classList.toggle('open');
+    }
+
+    // Toggle Favorite Star
+    function toggleStar(btn) {
+      const svg = btn.querySelector('svg');
+      const isFilled = svg.getAttribute('fill') !== 'none';
+      if (isFilled) {
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', '#595959');
+      } else {
+        svg.setAttribute('fill', '#b859c9');
+        svg.setAttribute('stroke', '#b859c9');
+      }
+    }
+
+    // Toggle Right Panel Accordions
+    function toggleAccordion(btn) {
+      btn.classList.toggle('active');
+      const body = btn.nextElementSibling;
+      body.classList.toggle('open');
+    }
+
+    function toggleVencePronto(btn) {
+      btn.classList.toggle('active');
+      const body = document.getElementById('venceProntoChatBox');
+      body.classList.toggle('open');
+      if (body.classList.contains('open')) {
+        vpPoll();
+        vpScrollBottom();
+      }
+    }
+
+    // =========================================
+    // REAL-TIME SNT CHAT LOGIC INSIDE VENCE PRONTO
+    // =========================================
+    const VP_API_BASE = "https://sntchat.ym8689610.workers.dev";
+
+    const vpEls = {
+      messages: document.getElementById("vpMessages"),
+      empty: document.getElementById("vpEmpty"),
+      loadOlder: document.getElementById("vpLoadOlder"),
+      status: document.getElementById("vpStatus"),
+      banner: document.getElementById("vpBanner"),
+      composer: document.getElementById("vpComposer"),
+      text: document.getElementById("vpText"),
+      send: document.getElementById("vpSend"),
+    };
+
+    const mobEls = {
+      messages: document.getElementById("mobMessages"),
+      empty: document.getElementById("mobEmpty"),
+      loadOlder: document.getElementById("mobLoadOlder"),
+      status: document.getElementById("mobStatus"),
+      banner: document.getElementById("mobBanner"),
+      composer: document.getElementById("mobComposer"),
+      text: document.getElementById("mobText"),
+      send: document.getElementById("mobSend"),
+    };
+    const mobMessageEls = new Map();
+
+    let vpDeviceId = localStorage.getItem("holaa_device_id") || "";
+    if (!vpDeviceId) {
+      vpDeviceId = (crypto.randomUUID ? crypto.randomUUID() : "celular-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+      localStorage.setItem("holaa_device_id", vpDeviceId);
+    }
+
+    let vpSeenLastIds = [];
+    let vpLastId = 0;
+    let vpFirstId = 0;
+    let vpLastReportedSeen = 0;
+    let vpPolling = null;
+    let vpLoading = false;
+    const vpMessageEls = new Map();
+
+    function vpSetStatus(text) {
+      vpEls.status.textContent = text;
+      mobEls.status.textContent = text === "Sin conexión" ? "Sin conexión" : "202620 - Formación Profesional";
+    }
+
+    function vpShowBanner(text) {
+      vpEls.banner.textContent = text || "";
+      vpEls.banner.style.display = text ? "block" : "none";
+      mobEls.banner.textContent = text || "";
+      mobEls.banner.style.display = text ? "block" : "none";
+    }
+
+    function vpNearBottom() {
+      return vpEls.messages.scrollHeight - vpEls.messages.scrollTop - vpEls.messages.clientHeight < 120;
+    }
+
+    function mobNearBottom() {
+      return mobEls.messages.scrollHeight - mobEls.messages.scrollTop - mobEls.messages.clientHeight < 150;
+    }
+
+    function vpScrollBottom() {
+      vpEls.messages.scrollTop = vpEls.messages.scrollHeight;
+    }
+
+    function mobScrollBottom() {
+      mobEls.messages.scrollTop = mobEls.messages.scrollHeight;
+    }
+
+    function vpTimeText(ts) {
+      return new Date(ts).toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit" });
+    }
+
+    async function vpApi(path, options = {}) {
+      const response = await fetch(VP_API_BASE + path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        },
+      });
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) {
+        const error = new Error(data.error || "No se pudo conectar con el chat.");
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    function vpSeenText(message) {
+      const count = Math.max(0, vpSeenLastIds.filter((id) => id >= message.id).length - 1);
+      if (!count) return { ticks: "✓", label: "Enviado" };
+      return { ticks: "✓✓", label: "Visto por " + count };
+    }
+
+    function vpPaintSeen() {
+      for (const mapRef of [vpMessageEls, mobMessageEls]) {
+        for (const [, record] of mapRef) {
+          if (!record.seenEl) continue;
+          const seen = vpSeenText(record.message);
+          record.seenEl.textContent = "";
+          const ticks = document.createElement("span");
+          ticks.className = "ticks";
+          ticks.textContent = seen.ticks + " ";
+          record.seenEl.append(ticks, document.createTextNode(seen.label));
+        }
+      }
+    }
+
+    function renderBubble(message, isMobile, prepend) {
+      const mine = message.deviceId === vpDeviceId;
+      const box = document.createElement("div");
+      box.className = (isMobile ? "mob-msg-item " : "vp-msg ") + (mine ? "mine" : "other");
+
+      const body = document.createElement("span");
+      body.textContent = message.text;
+      box.appendChild(body);
+
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = vpTimeText(message.createdAt);
+      box.appendChild(meta);
+
+      let seenEl = null;
+      if (mine) {
+        seenEl = document.createElement("div");
+        seenEl.className = "seen";
+        box.appendChild(seenEl);
+      }
+
+      const target = isMobile ? mobEls : vpEls;
+      target.empty.style.display = "none";
+      if (prepend) {
+        target.loadOlder.after(box);
+      } else {
+        target.messages.appendChild(box);
+      }
+      return { message, seenEl };
+    }
+
+    function vpAddMessage(message, prepend = false) {
+      if (!vpMessageEls.has(message.id)) {
+        vpMessageEls.set(message.id, renderBubble(message, false, prepend));
+      }
+      if (!mobMessageEls.has(message.id)) {
+        mobMessageEls.set(message.id, renderBubble(message, true, prepend));
+      }
+      if (!vpFirstId || message.id < vpFirstId) vpFirstId = message.id;
+      if (message.id > vpLastId) vpLastId = message.id;
+    }
+
+    async function vpReportSeen() {
+      if (!vpLastId || vpLastId <= vpLastReportedSeen || document.hidden) return;
+      const reporting = vpLastId;
+      try {
+        const data = await vpApi("/seen", {
+          method: "POST",
+          body: JSON.stringify({ deviceId: vpDeviceId, lastSeenId: reporting }),
+        });
+        vpLastReportedSeen = reporting;
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        vpPaintSeen();
+      } catch (_) {}
+    }
+
+    async function vpLoadInitial() {
+      const data = await vpApi("/messages");
+      vpSeenLastIds = data.seenLastIds || [];
+      for (const message of data.messages || []) vpAddMessage(message);
+      const showOlder = (data.messages || []).length >= 100 ? "block" : "none";
+      vpEls.loadOlder.style.display = showOlder;
+      mobEls.loadOlder.style.display = showOlder;
+      vpPaintSeen();
+      vpScrollBottom();
+      mobScrollBottom();
+      vpSetStatus("Chat libre, sin nombres");
+      vpShowBanner("");
+      await vpReportSeen();
+    }
+
+    async function vpPoll() {
+      if (vpLoading) return;
+      vpLoading = true;
+      try {
+        const wasNearBottom = vpNearBottom();
+        const wasMobNearBottom = mobNearBottom();
+        const data = await vpApi("/messages?after=" + encodeURIComponent(vpLastId));
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        let added = 0;
+        for (const message of data.messages || []) {
+          if (!vpMessageEls.has(message.id)) added++;
+          vpAddMessage(message);
+        }
+        vpPaintSeen();
+        vpSetStatus("Chat libre, sin nombres");
+        vpShowBanner("");
+        if (added && wasNearBottom) vpScrollBottom();
+        if (added && wasMobNearBottom) mobScrollBottom();
+        await vpReportSeen();
+      } catch (_) {
+        vpSetStatus("Sin conexión");
+        vpShowBanner("Sin conexión por ahora. Se actualizará cuando vuelva el internet.");
+      } finally {
+        vpLoading = false;
+      }
+    }
+
+    function vpStartPolling() {
+      clearInterval(vpPolling);
+      vpPolling = setInterval(() => {
+        if (!document.hidden) vpPoll();
+      }, 2000);
+    }
+
+    vpEls.loadOlder.addEventListener("click", async () => {
+      if (!vpFirstId) return;
+      const oldHeight = vpEls.messages.scrollHeight;
+      try {
+        const data = await vpApi("/messages?before=" + encodeURIComponent(vpFirstId));
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        const older = [...(data.messages || [])].reverse();
+        for (const message of older) vpAddMessage(message, true);
+        vpEls.loadOlder.style.display = (data.messages || []).length >= 100 ? "block" : "none";
+        vpPaintSeen();
+        vpEls.messages.scrollTop += vpEls.messages.scrollHeight - oldHeight;
+      } catch (_) {
+        vpShowBanner("No se pudieron cargar los mensajes anteriores.");
+      }
+    });
+
+    vpEls.composer.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = vpEls.text.value.trim();
+      if (!text) return;
+      vpEls.send.disabled = true;
+      try {
+        const data = await vpApi("/messages", {
+          method: "POST",
+          body: JSON.stringify({ deviceId: vpDeviceId, text }),
+        });
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        vpAddMessage(data.message);
+        vpPaintSeen();
+        vpEls.text.value = "";
+        vpEls.text.style.height = "auto";
+        vpShowBanner("");
+        vpScrollBottom();
+        vpLastReportedSeen = Math.max(vpLastReportedSeen, data.message.id);
+      } catch (error) {
+        vpShowBanner(error.message || "No se pudo enviar. Revisa tu conexión.");
+      } finally {
+        vpEls.send.disabled = false;
+        vpEls.text.focus();
+      }
+    });
+
+    vpEls.text.addEventListener("input", () => {
+      vpEls.text.style.height = "auto";
+      vpEls.text.style.height = Math.min(vpEls.text.scrollHeight, 85) + "px";
+    });
+
+    vpEls.text.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && window.innerWidth > 700) {
+        event.preventDefault();
+        vpEls.composer.requestSubmit();
+      }
+    });
+
+
+    mobEls.loadOlder.addEventListener("click", async () => {
+      if (!vpFirstId) return;
+      const oldHeight = mobEls.messages.scrollHeight;
+      try {
+        const data = await vpApi("/messages?before=" + encodeURIComponent(vpFirstId));
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        const older = [...(data.messages || [])].reverse();
+        for (const message of older) vpAddMessage(message, true);
+        const showOlder = (data.messages || []).length >= 100 ? "block" : "none";
+        vpEls.loadOlder.style.display = showOlder;
+        mobEls.loadOlder.style.display = showOlder;
+        vpPaintSeen();
+        mobEls.messages.scrollTop += mobEls.messages.scrollHeight - oldHeight;
+      } catch (_) {
+        vpShowBanner("No se pudieron cargar los mensajes anteriores.");
+      }
+    });
+
+    mobEls.composer.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = mobEls.text.value.trim();
+      if (!text) return;
+      mobEls.send.disabled = true;
+      try {
+        const data = await vpApi("/messages", {
+          method: "POST",
+          body: JSON.stringify({ deviceId: vpDeviceId, text }),
+        });
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        vpAddMessage(data.message);
+        vpPaintSeen();
+        mobEls.text.value = "";
+        mobEls.text.style.height = "auto";
+        vpShowBanner("");
+        vpScrollBottom();
+        mobScrollBottom();
+        vpLastReportedSeen = Math.max(vpLastReportedSeen, data.message.id);
+      } catch (error) {
+        vpShowBanner(error.message || "No se pudo enviar. Revisa tu conexión.");
+      } finally {
+        mobEls.send.disabled = false;
+        mobEls.text.focus();
+      }
+    });
+
+    mobEls.text.addEventListener("input", () => {
+      mobEls.text.style.height = "auto";
+      mobEls.text.style.height = Math.min(mobEls.text.scrollHeight, 110) + "px";
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) vpPoll();
+    });
+
+    vpLoadInitial()
+      .then(vpStartPolling)
+      .catch(() => {
+        vpSetStatus("Sin conexión");
+        vpShowBanner("Sin conexión por ahora. Se actualizará cuando vuelva el internet.");
+        vpStartPolling();
+      });
+  </script>
+</body>
+</html>
