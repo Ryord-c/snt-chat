@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursos | Blackboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #262626;
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       MOBILE TOP BAR & DRAWER OVERLAY
+       ========================================= */
+    .mobile-topbar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background-color: #262626;
+      color: #ffffff;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 1000;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .mobile-icon-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .mobile-topbar-title {
+      font-size: 17px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1090;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    /* =========================================
+       DESKTOP SIDEBAR (EXACT TO ZOOM SCREENSHOT)
+       ========================================= */
+    .sidebar {
+      width: 245px;
+      min-width: 245px;
+      background-color: #262626;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      z-index: 1100;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      padding: 22px 22px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+    }
+
+    .close-drawer-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 13px 22px;
+      font-size: 14px;
+      color: #e5e5e5;
+      cursor: pointer;
+      transition: background-color 0.15s;
+      gap: 15px;
+    }
+
+    .nav-item:first-child {
+      border-top: 1px solid #383838;
+      border-bottom: 1px solid #383838;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background-color: #363636;
+    }
+
+    .nav-item.active {
+      background-color: #0044e3;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background-color: #ffffff;
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #d6c5b8 0%, #a58f80 35%, #222629 36%, #181a1c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid #555;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-bottom {
+      padding-bottom: 18px;
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      padding: 12px 22px;
+      font-size: 14px;
+      color: #e5e5e5;
+      cursor: pointer;
+      gap: 15px;
+    }
+
+    .logout-btn:hover {
+      background-color: #363636;
+    }
+
+    .footer-links {
+      padding: 8px 22px 0;
+      font-size: 11.5px;
+      color: #cccccc;
+      line-height: 2;
+    }
+
+    .footer-links a {
+      color: #cccccc;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================================
+       DESKTOP MAIN WORKSPACE
+       ========================================= */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      min-width: 0;
+    }
+
+    .top-header {
+      height: 76px;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 27px;
+      font-weight: 400;
+      color: #262626;
+    }
+
+    .catalog-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #262626;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .catalog-link:hover {
+      text-decoration: underline;
+    }
+
+    .content-wrapper {
+      flex: 1;
+      display: flex;
+    }
+
+    .courses-main {
+      flex: 1;
+      padding: 26px 36px 40px;
+      min-width: 0;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      overflow: hidden;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: #ffffff;
+      color: #262626;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view-btn.active {
+      background: #262626;
+      color: #ffffff;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1.6;
+      min-width: 210px;
+      height: 40px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      padding: 0 12px 0 38px;
+      font-size: 14px;
+      color: #262626;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: #0044e3;
+      box-shadow: 0 0 0 1px #0044e3;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: #4a4a4a;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .floating-select {
+      position: relative;
+      flex: 1;
+      min-width: 185px;
+      height: 40px;
+    }
+
+    .floating-select label {
+      position: absolute;
+      top: -7px;
+      left: 10px;
+      background: #ffffff;
+      padding: 0 4px;
+      font-size: 11px;
+      color: #4a4a4a;
+      z-index: 1;
+    }
+
+    .floating-select select {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      padding: 0 30px 0 12px;
+      font-size: 14px;
+      color: #262626;
+      background-color: #ffffff;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 10px;
+      color: #262626;
+    }
+
+    .per-page-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #262626;
+      flex-shrink: 0;
+    }
+
+    .per-page-select {
+      position: relative;
+      width: 72px;
+      height: 40px;
+    }
+
+    .per-page-select select {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      padding: 0 24px 0 12px;
+      font-size: 14px;
+      background: #ffffff;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .results-count {
+      font-size: 14px;
+      color: #262626;
+      margin-bottom: 18px;
+    }
+
+    .section-heading {
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 12px;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid #dcdcdc;
+      margin: 26px 0 22px;
+    }
+
+    /* Desktop Course Cards */
+    .course-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .course-container.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .course-card {
+      position: relative;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      padding: 15px 22px 15px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: box-shadow 0.15s;
+    }
+
+    .course-card:hover {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .course-stripe {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+    }
+
+    .stripe-purple { background-color: #a66bbe; }
+    .stripe-blue { background-color: #1a9bd7; }
+    .stripe-magenta { background-color: #d1389c; }
+    .stripe-orange { background-color: #ef6c00; }
+    .stripe-yellow { background-color: #f4d03f; }
+    .stripe-cyan { background-color: #4dd0e1; }
+    .stripe-grey { background-color: #b0b5b9; }
+    .stripe-crimson { background-color: #c2185b; }
+
+    .course-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 16px;
+    }
+
+    .course-code {
+      font-size: 12.5px;
+      color: #595959;
+      letter-spacing: 0.2px;
+    }
+
+    .course-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #262626;
+      cursor: pointer;
+    }
+
+    .course-title:hover {
+      text-decoration: underline;
+      color: #0044e3;
+    }
+
+    .course-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #262626;
+      margin-top: 2px;
+    }
+
+    .status-locked {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #4a4a4a;
+    }
+
+    .meta-sep {
+      color: #767676;
+    }
+
+    .more-info-btn {
+      background: none;
+      border: none;
+      font-size: 12.5px;
+      color: #262626;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+    }
+
+    .more-info-btn:hover {
+      text-decoration: underline;
+    }
+
+    .extra-details {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e0e0e0;
+      font-size: 12px;
+      color: #595959;
+    }
+
+    .extra-details.open {
+      display: block;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .star-icon {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Right Panel: Tareas pendientes */
+    .right-panel {
+      width: 325px;
+      min-width: 325px;
+      border-left: 1px solid #e0e0e0;
+      background-color: #fafafa;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tasks-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 18px;
+    }
+
+    .accordion-item {
+      margin-bottom: 16px;
+    }
+
+    .accordion-header {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 6px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: #262626;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .accordion-header:hover {
+      color: #0044e3;
+    }
+
+    .accordion-body {
+      display: none;
+      background-color: #ebebeb;
+      border-radius: 4px;
+      padding: 20px 14px;
+      font-size: 13px;
+      color: #595959;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .accordion-body.open {
+      display: block;
+    }
+
+    .chevron {
+      transition: transform 0.2s;
+    }
+
+    .accordion-header.active .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* =========================================
+       CAMOUFLAGED CHAT INSIDE "VENCE PRONTO"
+       ========================================= */
+    .vence-pronto-body.open {
+      display: flex;
+      flex-direction: column;
+      background-color: #fafafa;
+      padding: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #e6e6e6;
+      text-align: left;
+    }
+
+    .vp-chat-header {
+      background: #fafafa;
+      color: #666666;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #ececec;
+    }
+
+    .vp-chat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .vp-chat-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      color: #666666;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      border: 1px solid #e0e0e0;
+    }
+
+    .vp-chat-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4a4a4a;
+      line-height: 1.1;
+    }
+
+    .vp-chat-status {
+      font-size: 10.5px;
+      color: #888888;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vp-chat-banner {
+      display: none;
+      background: #f5f5f5;
+      color: #666666;
+      padding: 5px 8px;
+      font-size: 11px;
+      text-align: center;
+      border-bottom: 1px solid #ececec;
+    }
+
+    .vp-chat-messages {
+      height: 215px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background-color: #fafafa;
+    }
+
+    .vp-load-older {
+      align-self: center;
+      border: 1px solid #e2e2e2;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #666666;
+      padding: 3px 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .vp-empty {
+      align-self: center;
+      background: #f3f3f3;
+      border-radius: 4px;
+      padding: 12px;
+      text-align: center;
+      color: #777777;
+      font-size: 12px;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .vp-msg {
+      max-width: 88%;
+      padding: 5px 8px;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: 12.5px;
+      line-height: 1.32;
+      color: #333333;
+      border: 1px solid #ececec;
+    }
+
+    .vp-msg.other {
+      align-self: flex-start;
+      background: #ffffff;
+    }
+
+    .vp-msg.mine {
+      align-self: flex-end;
+      background: #f2f2f2;
+    }
+
+    .vp-msg .meta {
+      float: right;
+      margin: 4px 0 0 7px;
+      font-size: 10px;
+      color: #8c8c8c;
+      white-space: nowrap;
+    }
+
+    .vp-msg .seen {
+      clear: both;
+      text-align: right;
+      font-size: 10px;
+      color: #8c8c8c;
+      margin-top: 2px;
+    }
+
+    .vp-msg .seen .ticks {
+      color: #777777;
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+
+    .vp-composer {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+      padding: 6px 8px;
+      background: #fafafa;
+      border-top: 1px solid #ececec;
+    }
+
+    .vp-text {
+      flex: 1;
+      border: 1px solid #e2e2e2;
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      line-height: 1.3;
+      outline: none;
+      background: #ffffff;
+      color: #262626;
+      min-width: 0;
+      font-family: inherit;
+      resize: none;
+      max-height: 80px;
+    }
+
+    .vp-text:focus {
+      border-color: #cccccc;
+    }
+
+    .vp-send {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      border: 1px solid #dedede;
+      background: #ffffff;
+      color: #555555;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vp-send:hover {
+      background: #f0f0f0;
+      color: #262626;
+    }
+
+    .vp-send:disabled {
+      opacity: 0.55;
+    }
+
+    .right-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding-top: 20px;
+    }
+
+    .help-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #262626;
+      background: #ffffff;
+      color: #262626;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .help-btn:hover {
+      background: #eeeeee;
+    }
+
+    /* =========================================
+       MOBILE VIEW CONTAINER (EXACT TO MOBILE SCREENSHOT)
+       ========================================= */
+    .mobile-view {
+      display: none;
+      width: 100%;
+      padding-top: 54px;
+      background-color: #f4f4f4;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .mobile-recent-section {
+      background-color: #ffffff;
+      padding: 18px 16px 8px;
+      border-bottom: 1px solid #e2e2e2;
+    }
+
+    .mobile-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .mobile-section-header h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #262626;
+    }
+
+    .mobile-all-courses-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: #262626;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mobile-course-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid #e6e6e6;
+      cursor: pointer;
+    }
+
+    .mobile-course-item:first-of-type {
+      border-top: none;
+    }
+
+    .course-thumb {
+      width: 112px;
+      height: 76px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .thumb-lake {
+      background: linear-gradient(180deg, #b6c8d9 0%, #6d899e 42%, #243b35 45%, #1d352e 55%, #8bb4c9 56%, #bce0ee 100%);
+    }
+    .thumb-lake::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 38%;
+      height: 14px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1e362f 0px,
+        #1e362f 4px,
+        transparent 4px,
+        transparent 7px
+      );
+      opacity: 0.85;
+    }
+
+    .thumb-senati-tech {
+      background: linear-gradient(90deg, #0033cc 0%, #0055ff 62%, #d9e8f5 62%, #eef5fb 100%);
+    }
+    .thumb-senati-tech .chevrons {
+      position: absolute;
+      left: 26px;
+      display: flex;
+      gap: 3px;
+    }
+    .thumb-senati-tech .chevrons span {
+      width: 14px;
+      height: 36px;
+      border-top: 5px solid #1e78ff;
+      border-right: 5px solid #1e78ff;
+      transform: rotate(45deg);
+      display: block;
+    }
+    .thumb-senati-tech .tech-grid {
+      position: absolute;
+      right: 6px;
+      top: 10px;
+      bottom: 10px;
+      width: 34px;
+      border-left: 1px solid #7fa6c9;
+      background-image: radial-gradient(#3c78b5 1px, transparent 1px);
+      background-size: 6px 6px;
+      opacity: 0.7;
+    }
+
+    .thumb-safety {
+      background: linear-gradient(125deg, #1a1a1d 0%, #2b2629 35%, #d9a093 36%, #e7b5a8 62%, #7f8ce0 63%, #5865c4 100%);
+    }
+
+    .thumb-senati-motor {
+      background: linear-gradient(90deg, #0038d8 0%, #0052f5 62%, #3a3f45 62%, #1f2327 100%);
+    }
+    .thumb-senati-motor .thumb-label {
+      position: absolute;
+      left: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      z-index: 2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    .thumb-senati-motor .chevrons {
+      position: absolute;
+      left: 34px;
+      display: flex;
+      gap: 2px;
+    }
+    .thumb-senati-motor .chevrons span {
+      width: 14px;
+      height: 36px;
+      border-top: 5px solid #247bff;
+      border-right: 5px solid #247bff;
+      transform: rotate(45deg);
+      display: block;
+    }
+    .thumb-senati-motor .engine-detail {
+      position: absolute;
+      right: 4px;
+      width: 36px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #c8cfd6 20%, #6d747c 55%, #2b2f33 85%);
+      opacity: 0.9;
+    }
+
+    .mobile-course-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mobile-course-code {
+      font-size: 12px;
+      color: #595959;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-course-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #262626;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .mobile-course-meta {
+      font-size: 12.5px;
+      color: #595959;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-tasks-section {
+      padding: 20px 16px 80px;
+      background-color: #f4f4f4;
+      flex: 1;
+      position: relative;
+    }
+
+    .mobile-tasks-heading {
+      font-size: 17px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 16px;
+    }
+
+    .mobile-task-sub {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #262626;
+      margin-bottom: 10px;
+    }
+
+    .mobile-task-card {
+      background-color: #ebebeb;
+      border-radius: 4px;
+      padding: 20px 16px;
+      font-size: 13.5px;
+      color: #595959;
+      text-align: center;
+    }
+
+    .mobile-help-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      border: 1.5px solid #262626;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: #262626;
+      cursor: pointer;
+      z-index: 900;
+    }
+
+    /* =========================================
+       RESPONSIVE BREAKPOINTS
+       ========================================= */
+    @media (max-width: 1050px) and (min-width: 769px) {
+      .right-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .workspace {
+        display: none;
+      }
+
+      .workspace.show-all-mobile {
+        display: flex;
+        padding-top: 54px;
+      }
+
+      .workspace.show-all-mobile .top-header {
+        display: none;
+      }
+
+      .workspace.show-all-mobile .courses-main {
+        padding: 16px;
+      }
+
+      .workspace.show-all-mobile .right-panel {
+        display: none;
+      }
+
+      .mobile-view {
+        display: flex;
+      }
+
+      .mobile-view.hidden {
+        display: none;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -260px;
+        bottom: 0;
+        width: 250px;
+        transition: left 0.25s ease;
+      }
+
+      .sidebar.drawer-open {
+        left: 0;
+      }
+
+      .close-drawer-btn {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top App Bar -->
+  <header class="mobile-topbar">
+    <button class="mobile-icon-btn" id="openDrawerBtn" aria-label="Menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <span class="mobile-topbar-title">Cursos</span>
+    <button class="mobile-icon-btn" id="mobileCatalogBtn" aria-label="Catálogo de cursos">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="4" width="4" height="16"/>
+        <rect x="9" y="4" width="4" height="16"/>
+        <rect x="15" y="4" width="5" height="16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <svg width="166" height="28" viewBox="0 0 185 32" fill="none">
+            <text x="0" y="25" fill="#ffffff" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="24.5" letter-spacing="-0.6">Blackboard</text>
+            <circle cx="144.5" cy="23.5" r="2.1" stroke="#ffffff" stroke-width="0.9"/>
+            <text x="143.4" y="24.6" fill="#ffffff" font-family="Arial, sans-serif" font-size="3.2" font-weight="700">R</text>
+            <polygon points="151,14 159,2 163,8 157,14" fill="#43b02a"/>
+            <polygon points="159,2 167,14 161,14 157,8" fill="#0072ce"/>
+          </svg>
+        </div>
+        <button class="close-drawer-btn" id="closeDrawerBtn" aria-label="Cerrar menú">&times;</button>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item">
+          <div class="avatar"></div>
+          <span>JORDY CASTRO ...</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 3 3 8 21 8 12 3" fill="#e5e5e5"/>
+            <line x1="6" y1="11" x2="6" y2="17"/>
+            <line x1="10" y1="11" x2="10" y2="17"/>
+            <line x1="14" y1="11" x2="14" y2="17"/>
+            <line x1="18" y1="11" x2="18" y2="17"/>
+            <line x1="3" y1="20" x2="21" y2="20" stroke-width="2"/>
+          </svg>
+          <span>Página de la<br>institución</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8">
+            <circle cx="12" cy="12" r="8.5"/>
+            <ellipse cx="12" cy="12" rx="3.8" ry="8.5"/>
+            <line x1="3.8" y1="12" x2="20.2" y2="12"/>
+            <path d="M5.5 7.5c2 1 4.2 1.5 6.5 1.5s4.5-.5 6.5-1.5"/>
+            <path d="M5.5 16.5c2-1 4.2-1.5 6.5-1.5s4.5.5 6.5 1.5"/>
+          </svg>
+          <span>Actividad</span>
+        </li>
+        <li class="nav-item active" id="navCursos">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M5 3.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13H6.5A1.5 1.5 0 0 0 5 19.5v-16z" fill="#ffffff"/>
+            <path d="M5 17.5h14v3H6.5A1.5 1.5 0 0 1 5 19v-1.5z" stroke="#ffffff" stroke-width="1.6"/>
+            <rect x="8.5" y="7" width="7" height="2" rx="0.5" fill="#0044e3"/>
+          </svg>
+          <span>Cursos</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="8.5" cy="7.5" r="2.2"/>
+            <circle cx="15.5" cy="7.5" r="2.2"/>
+            <circle cx="12" cy="13.5" r="2.3"/>
+            <path d="M6.5 19c.5-2 2.5-3.2 5.5-3.2s5 1.2 5.5 3.2"/>
+            <path d="M5 12.5c1-1.5 2.5-2.2 4-2.2"/>
+            <path d="M19 12.5c-1-1.5-2.5-2.2-4-2.2"/>
+          </svg>
+          <span>Organizaciones</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="4" y="5" width="16" height="15" rx="1.5"/>
+            <line x1="4" y1="9.5" x2="20" y2="9.5"/>
+            <line x1="8" y1="3" x2="8" y2="6.5"/>
+            <line x1="16" y1="3" x2="16" y2="6.5"/>
+            <rect x="7.5" y="12.5" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="11" y="12.5" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="14.5" y="12.5" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="7.5" y="16" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+            <rect x="11" y="16" width="2" height="2" fill="#e5e5e5" stroke="none"/>
+          </svg>
+          <span>Calendario</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/>
+            <polyline points="4 6.5 12 13 20 6.5"/>
+          </svg>
+          <span>Mensajes</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M6 3.5h8l4 4v13H6v-17z"/>
+            <path d="M11 15.5l4.5-4.5 2 2-4.5 4.5H11v-2z" fill="#e5e5e5"/>
+          </svg>
+          <span>Calificaciones</span>
+        </li>
+        <li class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V13"/>
+            <path d="M17.5 3.5a1.8 1.8 0 0 1 2.5 2.5L11.5 14.5 8 15.5l1-3.5 8.5-8.5z"/>
+          </svg>
+          <span>Herramientas</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="logout-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 6.5a7.5 7.5 0 1 0 0 11"/>
+          <line x1="10" y1="12" x2="20" y2="12"/>
+          <polyline points="17 9 20 12 17 15"/>
+        </svg>
+        <span>Cerrar sesión</span>
+      </div>
+      <div class="footer-links">
+        <div>
+          <a href="#">Privacidad</a> &bull; <a href="#">Condiciones</a> &bull;
+        </div>
+        <div>
+          <a href="#">Accesibilidad</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================
+       MOBILE VIEW
+       ========================================= -->
+  <div class="mobile-view" id="mobileView">
+    <section class="mobile-recent-section">
+      <div class="mobile-section-header">
+        <h2>Cursos recientes</h2>
+        <button class="mobile-all-courses-btn" id="viewAllCoursesBtn">
+          <span>Ver todos los cursos</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-lake"></div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">ENCUESTA-202620-A-24</div>
+          <div class="mobile-course-title">@Encuesta: Conociendo tu experiencia y preferencias...</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-senati-tech">
+          <div class="chevrons"><span></span><span></span></div>
+          <div class="tech-grid"></div>
+        </div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">202620-SPSU-878-TEC-NRC_19003</div>
+          <div class="mobile-course-title">TÉCNICAS DE COMUNICACIÓN</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-safety"></div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">PREVENCION-202620-41</div>
+          <div class="mobile-course-title">CURSO OBLIGATORIO: Inducción en Seguridad,...</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+
+      <div class="mobile-course-item">
+        <div class="course-thumb thumb-senati-motor">
+          <span class="thumb-label">ásico</span>
+          <div class="chevrons"><span></span><span></span></div>
+          <div class="engine-detail"></div>
+        </div>
+        <div class="mobile-course-details">
+          <div class="mobile-course-code">202620-AMOD-209-TEC-NRC_19000</div>
+          <div class="mobile-course-title">MANTENIMIENTO BÁSICO DEL MOTOR</div>
+          <div class="mobile-course-meta">Abierto &bull; 202620 - Formación Profes</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobile-tasks-section">
+      <h2 class="mobile-tasks-heading">Tareas pendientes</h2>
+      <div class="mobile-task-sub">Vencida</div>
+      <div class="mobile-task-card">No hay elementos vencidos en los últimos 7 días</div>
+    </section>
+
+    <button class="mobile-help-fab" title="Ayuda">?</button>
+  </div>
+
+  <!-- =========================================
+       DESKTOP VIEW
+       ========================================= -->
+  <div class="workspace" id="desktopWorkspace">
+    <header class="top-header">
+      <h1 class="page-title">Cursos</h1>
+      <a href="#" class="catalog-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="3" y="4" width="4" height="16"/><rect x="9" y="4" width="4" height="16"/><path d="M15 5l4 15 3-1-4-15-3 1z"/>
+        </svg>
+        <span>Catálogo de cursos</span>
+      </a>
+    </header>
+
+    <div class="content-wrapper">
+      <main class="courses-main">
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="view-toggle">
+            <button class="view-btn active" id="listViewBtn" title="Vista de lista">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+            </button>
+            <button class="view-btn" id="gridViewBtn" title="Vista de cuadrícula">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Busque sus cursos" />
+          </div>
+
+          <div class="floating-select">
+            <label for="periodSelect">Períodos</label>
+            <select id="periodSelect">
+              <option value="all">Todos los períodos</option>
+              <option value="202620">202620 - Formación Profesional</option>
+            </select>
+            <span class="select-arrow">&#9662;</span>
+          </div>
+
+          <div class="floating-select">
+            <label for="filterSelect">Filtros</label>
+            <select id="filterSelect">
+              <option value="all">Todos los cursos</option>
+              <option value="open">Cursos abiertos</option>
+              <option value="favorites">Favoritos</option>
+            </select>
+            <span class="select-arrow">&#9662;</span>
+          </div>
+
+          <div class="per-page-group">
+            <div class="per-page-select">
+              <select id="perPageSelect">
+                <option value="50" selected>50</option>
+                <option value="25">25</option>
+                <option value="100">100</option>
+              </select>
+              <span class="select-arrow">&#9662;</span>
+            </div>
+            <span>elementos por página</span>
+          </div>
+        </div>
+
+        <div class="results-count" id="resultsCount">21 resultados</div>
+
+        <!-- Favoritos -->
+        <h2 class="section-heading">Favoritos</h2>
+        <div class="course-container" id="favoritesList">
+
+          <div class="course-card" data-search="202620-amod-209-tec-nrc_19000 mantenimiento basico del motor maycol joel quispe cumpa">
+            <div class="course-stripe stripe-purple"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-209-TEC-NRC_19000</div>
+              <div class="course-title">MANTENIMIENTO BÁSICO DEL MOTOR</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 19000 &bull; <strong>Modalidad:</strong> Tecnología (TEC) &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Quitar de favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="#b859c9" stroke="#b859c9" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-amod-209-tal-nrc_19001 mantenimiento basico del motor maycol joel quispe cumpa">
+            <div class="course-stripe stripe-blue"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-209-TAL-NRC_19001</div>
+              <div class="course-title">MANTENIMIENTO BÁSICO DEL MOTOR</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 19001 &bull; <strong>Modalidad:</strong> Taller (TAL) &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Quitar de favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="#b859c9" stroke="#b859c9" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-spsu-878-tec-nrc_19003 tecnicas de comunicacion kelly ashlly saldivar tarco">
+            <div class="course-stripe stripe-magenta"></div>
+            <div class="course-info">
+              <div class="course-code">202620-SPSU-878-TEC-NRC_19003</div>
+              <div class="course-title">TÉCNICAS DE COMUNICACIÓN</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>KELLY ASHLLY SALDIVAR TARCO</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 19003 &bull; <strong>Modalidad:</strong> Estudios Generales &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Quitar de favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="#b859c9" stroke="#b859c9" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- 202620 - Formación Profesional -->
+        <h2 class="section-heading">202620 - Formación Profesional</h2>
+        <div class="course-container" id="periodList">
+
+          <div class="course-card" data-search="encuesta-202620-a-24 encuesta conociendo tu experiencia y preferencias como estudiante senati">
+            <div class="course-stripe stripe-orange"></div>
+            <div class="course-info">
+              <div class="course-code">ENCUESTA-202620-A-24</div>
+              <div class="course-title">@Encuesta: Conociendo tu experiencia y preferencias como estudiante SENATI</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>Código:</strong> ENCUESTA-202620-A-24 &bull; <strong>Período:</strong> 202620 - Formación Profesional
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="prevencion-202620-41 curso obligatorio induccion en seguridad salud y bienestar del estudiante">
+            <div class="course-stripe stripe-yellow"></div>
+            <div class="course-info">
+              <div class="course-code">PREVENCION-202620-41</div>
+              <div class="course-title">CURSO OBLIGATORIO: Inducción en Seguridad, Salud y Bienestar del Estudiante</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>Código:</strong> PREVENCION-202620-41 &bull; <strong>Período:</strong> 202620 - Formación Profesional
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-amod-207-tec-nrc_18996 electricidad y electronica automotriz basica maycol joel quispe cumpa">
+            <div class="course-stripe stripe-cyan"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-207-TEC-NRC_18996</div>
+              <div class="course-title">ELECTRICIDAD Y ELECTRÓNICA AUTOMOTRIZ BÁSICA</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 18996 &bull; <strong>Modalidad:</strong> Tecnología (TEC) &bull; <strong>Período:</strong> 202620
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="202620-amod-207-tal-nrc_18997 electricidad y electronica automotriz basica maycol joel quispe cumpa finalizado">
+            <div class="course-stripe stripe-grey"></div>
+            <div class="course-info">
+              <div class="course-code">202620-AMOD-207-TAL-NRC_18997</div>
+              <div class="course-title">ELECTRICIDAD Y ELECTRÓNICA AUTOMOTRIZ BÁSICA</div>
+              <div class="course-meta">
+                <span class="status-locked">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                  </svg>
+                  Finalizado
+                </span>
+                <span class="meta-sep">|</span>
+                <span>MAYCOL JOEL QUISPE CUMPA</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>NRC:</strong> 18997 &bull; <strong>Modalidad:</strong> Taller (TAL) &bull; <strong>Estado:</strong> Finalizado
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="course-card" data-search="ind_alumnos-202620-41 induccion para estudiantes">
+            <div class="course-stripe stripe-crimson"></div>
+            <div class="course-info">
+              <div class="course-code">IND_ALUMNOS-202620-41</div>
+              <div class="course-title">Inducción para estudiantes</div>
+              <div class="course-meta">
+                <span>Abierto</span>
+                <span class="meta-sep">|</span>
+                <button class="more-info-btn" onclick="toggleDetails(this)">Más información <span>&#8964;</span></button>
+              </div>
+              <div class="extra-details">
+                <strong>Código:</strong> IND_ALUMNOS-202620-41 &bull; <strong>Período:</strong> 202620 - Formación Profesional
+              </div>
+            </div>
+            <button class="star-btn" onclick="toggleStar(this)" title="Agregar a favoritos">
+              <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="#595959" stroke-width="1.6">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Tareas pendientes -->
+      <aside class="right-panel">
+        <div>
+          <h2 class="tasks-title">Tareas pendientes</h2>
+
+          <div class="accordion-item">
+            <button class="accordion-header active" onclick="toggleAccordion(this)">
+              <span>Vencida</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="accordion-body open">No hay elementos vencidos en los últimos 7 días</div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header active" onclick="toggleAccordion(this)">
+              <span>Vence hoy</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="accordion-body open">No hay elementos pendientes para hoy</div>
+          </div>
+
+          <!-- Vence pronto con la flechita abre el chat en tiempo real -->
+          <div class="accordion-item">
+            <button class="accordion-header active" id="venceProntoBtn" onclick="toggleVencePronto(this)">
+              <span>Vence pronto</span>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="accordion-body vence-pronto-body open" id="venceProntoChatBox">
+              <div class="vp-chat-header">
+                <div class="vp-chat-title-wrap">
+                  <div class="vp-chat-avatar">💬</div>
+                  <div>
+                    <div class="vp-chat-name">SNT</div>
+                    <div class="vp-chat-status" id="vpStatus">Chat libre, sin nombres</div>
+                  </div>
+                </div>
+              </div>
+              <div class="vp-chat-banner" id="vpBanner"></div>
+              <div class="vp-chat-messages" id="vpMessages" aria-live="polite">
+                <button class="vp-load-older" id="vpLoadOlder" type="button">Ver mensajes anteriores</button>
+                <div class="vp-empty" id="vpEmpty">Todavía no hay mensajes.<br>Escribe el primero abajo.</div>
+              </div>
+              <form class="vp-composer" id="vpComposer">
+                <textarea class="vp-text" id="vpText" maxlength="5000" rows="1" autocomplete="off" placeholder="Escribe un mensaje"></textarea>
+                <button class="vp-send" id="vpSend" type="submit" aria-label="Enviar">➤</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-footer">
+          <button class="help-btn" title="Ayuda">?</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Mobile Drawer Logic
+    const sidebar = document.getElementById('sidebar');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+    function openDrawer() {
+      sidebar.classList.add('drawer-open');
+      drawerBackdrop.classList.add('open');
+    }
+
+    function closeDrawer() {
+      sidebar.classList.remove('drawer-open');
+      drawerBackdrop.classList.remove('open');
+    }
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    // Mobile "Ver todos los cursos" toggle
+    const mobileView = document.getElementById('mobileView');
+    const desktopWorkspace = document.getElementById('desktopWorkspace');
+    const viewAllCoursesBtn = document.getElementById('viewAllCoursesBtn');
+    const navCursos = document.getElementById('navCursos');
+
+    viewAllCoursesBtn.addEventListener('click', () => {
+      mobileView.classList.add('hidden');
+      desktopWorkspace.classList.add('show-all-mobile');
+    });
+
+    navCursos.addEventListener('click', () => {
+      closeDrawer();
+      mobileView.classList.remove('hidden');
+      desktopWorkspace.classList.remove('show-all-mobile');
+    });
+
+    // Desktop View toggle (List vs Grid)
+    const listViewBtn = document.getElementById('listViewBtn');
+    const gridViewBtn = document.getElementById('gridViewBtn');
+    const containers = document.querySelectorAll('.course-container');
+
+    listViewBtn.addEventListener('click', () => {
+      listViewBtn.classList.add('active');
+      gridViewBtn.classList.remove('active');
+      containers.forEach(c => c.classList.remove('grid-view'));
+    });
+
+    gridViewBtn.addEventListener('click', () => {
+      gridViewBtn.classList.add('active');
+      listViewBtn.classList.remove('active');
+      containers.forEach(c => c.classList.add('grid-view'));
+    });
+
+    // Search filter
+    const searchInput = document.getElementById('searchInput');
+    const cards = document.querySelectorAll('.course-card');
+    const resultsCount = document.getElementById('resultsCount');
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      let visible = 0;
+      cards.forEach(card => {
+        const text = card.getAttribute('data-search');
+        if (text.includes(q)) {
+          card.style.display = 'flex';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      resultsCount.textContent = q === '' ? '21 resultados' : `${visible} resultados`;
+    });
+
+    // Toggle "Más información"
+    function toggleDetails(btn) {
+      const details = btn.closest('.course-info').querySelector('.extra-details');
+      details.classList.toggle('open');
+    }
+
+    // Toggle Favorite Star
+    function toggleStar(btn) {
+      const svg = btn.querySelector('svg');
+      const isFilled = svg.getAttribute('fill') !== 'none';
+      if (isFilled) {
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', '#595959');
+      } else {
+        svg.setAttribute('fill', '#b859c9');
+        svg.setAttribute('stroke', '#b859c9');
+      }
+    }
+
+    // Toggle Right Panel Accordions
+    function toggleAccordion(btn) {
+      btn.classList.toggle('active');
+      const body = btn.nextElementSibling;
+      body.classList.toggle('open');
+    }
+
+    function toggleVencePronto(btn) {
+      btn.classList.toggle('active');
+      const body = document.getElementById('venceProntoChatBox');
+      body.classList.toggle('open');
+      if (body.classList.contains('open')) {
+        vpPoll();
+        vpScrollBottom();
+      }
+    }
+
+    // =========================================
+    // REAL-TIME SNT CHAT LOGIC INSIDE VENCE PRONTO
+    // =========================================
+    const VP_API_BASE = "https://sntchat.ym8689610.workers.dev";
+
+    const vpEls = {
+      messages: document.getElementById("vpMessages"),
+      empty: document.getElementById("vpEmpty"),
+      loadOlder: document.getElementById("vpLoadOlder"),
+      status: document.getElementById("vpStatus"),
+      banner: document.getElementById("vpBanner"),
+      composer: document.getElementById("vpComposer"),
+      text: document.getElementById("vpText"),
+      send: document.getElementById("vpSend"),
+    };
+
+    let vpDeviceId = localStorage.getItem("holaa_device_id") || "";
+    if (!vpDeviceId) {
+      vpDeviceId = (crypto.randomUUID ? crypto.randomUUID() : "celular-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+      localStorage.setItem("holaa_device_id", vpDeviceId);
+    }
+
+    let vpSeenLastIds = [];
+    let vpLastId = 0;
+    let vpFirstId = 0;
+    let vpLastReportedSeen = 0;
+    let vpPolling = null;
+    let vpLoading = false;
+    const vpMessageEls = new Map();
+
+    function vpSetStatus(text) {
+      vpEls.status.textContent = text;
+    }
+
+    function vpShowBanner(text) {
+      vpEls.banner.textContent = text || "";
+      vpEls.banner.style.display = text ? "block" : "none";
+    }
+
+    function vpNearBottom() {
+      return vpEls.messages.scrollHeight - vpEls.messages.scrollTop - vpEls.messages.clientHeight < 120;
+    }
+
+    function vpScrollBottom() {
+      vpEls.messages.scrollTop = vpEls.messages.scrollHeight;
+    }
+
+    function vpTimeText(ts) {
+      return new Date(ts).toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit" });
+    }
+
+    async function vpApi(path, options = {}) {
+      const response = await fetch(VP_API_BASE + path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        },
+      });
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) {
+        const error = new Error(data.error || "No se pudo conectar con el chat.");
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    function vpSeenText(message) {
+      const count = Math.max(0, vpSeenLastIds.filter((id) => id >= message.id).length - 1);
+      if (!count) return { ticks: "✓", label: "Enviado" };
+      return { ticks: "✓✓", label: "Visto por " + count };
+    }
+
+    function vpPaintSeen() {
+      for (const [, record] of vpMessageEls) {
+        if (!record.seenEl) continue;
+        const seen = vpSeenText(record.message);
+        record.seenEl.textContent = "";
+        const ticks = document.createElement("span");
+        ticks.className = "ticks";
+        ticks.textContent = seen.ticks + " ";
+        record.seenEl.append(ticks, document.createTextNode(seen.label));
+      }
+    }
+
+    function vpAddMessage(message, prepend = false) {
+      if (vpMessageEls.has(message.id)) return;
+      vpEls.empty.style.display = "none";
+      const mine = message.deviceId === vpDeviceId;
+      const box = document.createElement("div");
+      box.className = "vp-msg " + (mine ? "mine" : "other");
+
+      const body = document.createElement("span");
+      body.textContent = message.text;
+      box.appendChild(body);
+
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = vpTimeText(message.createdAt);
+      box.appendChild(meta);
+
+      let seenEl = null;
+      if (mine) {
+        seenEl = document.createElement("div");
+        seenEl.className = "seen";
+        box.appendChild(seenEl);
+      }
+
+      if (prepend) {
+        vpEls.loadOlder.after(box);
+      } else {
+        vpEls.messages.appendChild(box);
+      }
+
+      vpMessageEls.set(message.id, { message, seenEl });
+      if (!vpFirstId || message.id < vpFirstId) vpFirstId = message.id;
+      if (message.id > vpLastId) vpLastId = message.id;
+    }
+
+    async function vpReportSeen() {
+      if (!vpLastId || vpLastId <= vpLastReportedSeen || document.hidden) return;
+      const reporting = vpLastId;
+      try {
+        const data = await vpApi("/seen", {
+          method: "POST",
+          body: JSON.stringify({ deviceId: vpDeviceId, lastSeenId: reporting }),
+        });
+        vpLastReportedSeen = reporting;
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        vpPaintSeen();
+      } catch (_) {}
+    }
+
+    async function vpLoadInitial() {
+      const data = await vpApi("/messages");
+      vpSeenLastIds = data.seenLastIds || [];
+      for (const message of data.messages || []) vpAddMessage(message);
+      vpEls.loadOlder.style.display = (data.messages || []).length >= 100 ? "block" : "none";
+      vpPaintSeen();
+      vpScrollBottom();
+      vpSetStatus("Chat libre, sin nombres");
+      vpShowBanner("");
+      await vpReportSeen();
+    }
+
+    async function vpPoll() {
+      if (vpLoading) return;
+      vpLoading = true;
+      try {
+        const wasNearBottom = vpNearBottom();
+        const data = await vpApi("/messages?after=" + encodeURIComponent(vpLastId));
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        let added = 0;
+        for (const message of data.messages || []) {
+          if (!vpMessageEls.has(message.id)) added++;
+          vpAddMessage(message);
+        }
+        vpPaintSeen();
+        vpSetStatus("Chat libre, sin nombres");
+        vpShowBanner("");
+        if (added && wasNearBottom) vpScrollBottom();
+        await vpReportSeen();
+      } catch (_) {
+        vpSetStatus("Sin conexión");
+        vpShowBanner("Sin conexión por ahora. Se actualizará cuando vuelva el internet.");
+      } finally {
+        vpLoading = false;
+      }
+    }
+
+    function vpStartPolling() {
+      clearInterval(vpPolling);
+      vpPolling = setInterval(() => {
+        if (!document.hidden) vpPoll();
+      }, 2000);
+    }
+
+    vpEls.loadOlder.addEventListener("click", async () => {
+      if (!vpFirstId) return;
+      const oldHeight = vpEls.messages.scrollHeight;
+      try {
+        const data = await vpApi("/messages?before=" + encodeURIComponent(vpFirstId));
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        const older = [...(data.messages || [])].reverse();
+        for (const message of older) vpAddMessage(message, true);
+        vpEls.loadOlder.style.display = (data.messages || []).length >= 100 ? "block" : "none";
+        vpPaintSeen();
+        vpEls.messages.scrollTop += vpEls.messages.scrollHeight - oldHeight;
+      } catch (_) {
+        vpShowBanner("No se pudieron cargar los mensajes anteriores.");
+      }
+    });
+
+    vpEls.composer.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = vpEls.text.value.trim();
+      if (!text) return;
+      vpEls.send.disabled = true;
+      try {
+        const data = await vpApi("/messages", {
+          method: "POST",
+          body: JSON.stringify({ deviceId: vpDeviceId, text }),
+        });
+        vpSeenLastIds = data.seenLastIds || vpSeenLastIds;
+        vpAddMessage(data.message);
+        vpPaintSeen();
+        vpEls.text.value = "";
+        vpEls.text.style.height = "auto";
+        vpShowBanner("");
+        vpScrollBottom();
+        vpLastReportedSeen = Math.max(vpLastReportedSeen, data.message.id);
+      } catch (error) {
+        vpShowBanner(error.message || "No se pudo enviar. Revisa tu conexión.");
+      } finally {
+        vpEls.send.disabled = false;
+        vpEls.text.focus();
+      }
+    });
+
+    vpEls.text.addEventListener("input", () => {
+      vpEls.text.style.height = "auto";
+      vpEls.text.style.height = Math.min(vpEls.text.scrollHeight, 85) + "px";
+    });
+
+    vpEls.text.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && window.innerWidth > 700) {
+        event.preventDefault();
+        vpEls.composer.requestSubmit();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) vpPoll();
+    });
+
+    vpLoadInitial()
+      .then(vpStartPolling)
+      .catch(() => {
+        vpSetStatus("Sin conexión");
+        vpShowBanner("Sin conexión por ahora. Se actualizará cuando vuelva el internet.");
+        vpStartPolling();
+      });
+  </script>
+</body>
+</html>
